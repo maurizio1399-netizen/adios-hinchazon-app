@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ec4899">
+<title>Adiós Hinchazón · App</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--rosa:#ec4899;--rosa2:#fce7f3;--crema:#fdf8f3;--tinta:#3b2f2f;--gris:#8a7d76;--borde:#efe3da;
+--verde:#15803d;--verde2:#dcfce7;--ambar:#b45309;--ambar2:#fef3c7;--tarde:#9f1239;--tarde2:#ffe4e6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--crema);color:var(--tinta);font:15px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;margin:0;line-height:1.2}
+header{position:sticky;top:0;z-index:5;background:var(--crema);padding:14px 16px 10px;border-bottom:1px solid var(--borde)}
+header .marca{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rosa);font-weight:600}
+header h1{font-size:22px}
+main{padding:12px 16px 96px;max-width:680px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:6;display:flex;background:#fff;border-top:1px solid var(--borde);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 0 8px;font:500 11px Inter,sans-serif;color:var(--gris);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+nav button.on{color:var(--rosa)}
+.buscar{width:100%;padding:12px 14px;border:1px solid var(--borde);border-radius:14px;font:inherit;background:#fff;outline:none}
+.buscar:focus{border-color:var(--rosa)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:10px 0 4px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--borde);background:#fff;border-radius:99px;padding:6px 12px;font:500 13px Inter,sans-serif;color:var(--tinta);white-space:nowrap}
+.chip.on{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.chip.no.on{background:var(--tinta);border-color:var(--tinta)}
+.etq{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);margin:14px 0 2px}
+.card{background:#fff;border:1px solid var(--borde);border-radius:16px;padding:14px;margin:10px 0}
+.card.tap{cursor:pointer}
+.fila{display:flex;align-items:center;gap:10px}
+.fila .grow{flex:1;min-width:0}
+.est{display:inline-block;font-size:11px;font-weight:600;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.est.bien{background:var(--verde2);color:var(--verde)}.est.cuidado{background:var(--ambar2);color:var(--ambar)}.est.despues{background:var(--tarde2);color:var(--tarde)}
+.sub{font-size:13px;color:var(--gris)}
+.cat{font-size:11px;font-weight:600;color:var(--rosa);text-transform:uppercase;letter-spacing:.08em}
+.card h3{font-size:17px;margin:2px 0 4px}
+.vacio{text-align:center;color:var(--gris);padding:30px 10px}
+.btn{border:0;border-radius:12px;background:var(--rosa);color:#fff;font:600 14px Inter,sans-serif;padding:10px 14px}
+.btn.sec{background:var(--rosa2);color:var(--rosa)}
+.btn.chico{padding:6px 10px;font-size:12px;border-radius:10px}
+.corazon{border:0;background:none;font-size:22px;line-height:1;color:var(--rosa);padding:4px}
+/* hoja de detalle */
+.velo{position:fixed;inset:0;background:rgba(40,25,25,.45);z-index:10;display:none}
+.velo.on{display:block}
+.hoja{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--crema);border-radius:22px 22px 0 0;z-index:11;padding:8px 18px 30px;transform:translateY(100%);transition:transform .25s;max-width:680px;margin:0 auto}
+.hoja.on{transform:none}
+.hoja .agarre{width:44px;height:5px;border-radius:9px;background:#ddd;margin:4px auto 12px}
+.hoja h2{font-size:24px;margin:4px 0 8px}
+.hoja p{margin:8px 0}
+.hoja ol{padding-left:0;list-style:none;counter-reset:p}
+.hoja ol li{counter-increment:p;position:relative;padding:0 0 12px 38px}
+.hoja ol li:before{content:counter(p);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;background:var(--rosa);color:#fff;font:600 13px/26px Inter;text-align:center}
+.nota{background:var(--rosa2);border-radius:12px;padding:10px 12px;font-size:14px;margin:8px 0}
+.cita{border-left:3px solid var(--rosa);padding:2px 0 2px 12px;margin:10px 0;font-family:Georgia,serif;font-style:italic}
+.ings{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.ings span{background:#fff;border:1px solid var(--borde);border-radius:99px;padding:3px 10px;font-size:13px}
+.cerrar{position:sticky;top:0;float:right;border:0;background:#fff;border-radius:50%;width:34px;height:34px;font-size:18px;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+/* plan */
+.dias{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:10px 0}
+.dias button{border:1px solid var(--borde);background:#fff;border-radius:12px;padding:8px 0;font:600 15px Fraunces,serif;color:var(--tinta)}
+.dias button small{display:block;font:500 10px Inter;color:var(--gris)}
+.dias button.on{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.dias button.on small{color:#fff}
+.comida .momento{font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--rosa)}
+.cambiado{font-size:11px;color:var(--ambar);font-weight:600}
+/* compras */
+.item{display:flex;align-items:center;gap:12px;padding:10px 2px;border-bottom:1px solid var(--borde)}
+.item:last-child{border:0}
+.item input{width:22px;height:22px;accent-color:var(--rosa)}
+.item.hecho .nom{text-decoration:line-through;color:var(--gris)}
+.item .cuantas{margin-left:auto;font-size:12px;color:var(--gris);white-space:nowrap}
+.aviso{font-size:12px;color:var(--gris);text-align:center;margin:18px 6px}
+.toast{position:fixed;bottom:84px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header><div class="marca">Adiós Hinchazón</div><h1 id="titulo">Alimentos</h1></header>
+<main id="vista"></main>
+
+<nav>
+ <button data-tab="alimentos" class="on"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Alimentos</button>
+ <button data-tab="recetas"><svg viewBox="0 0 24 24"><path d="M4 11h16a8 8 0 01-16 0zM8 7c0-2 2-2 2-4M12 7c0-2 2-2 2-4"/></svg>Recetas</button>
+ <button data-tab="plan"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plan 7 días</button>
+ <button data-tab="compras"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="19.5" r="1.5"/><circle cx="17" cy="19.5" r="1.5"/></svg>Compras</button>
+</nav>
+
+<div class="velo" id="velo"></div>
+<div class="hoja" id="hoja"></div>
+<div class="toast" id="toast"></div>
+
+<div id="puerta" style="position:fixed;inset:0;z-index:50;background:var(--crema);display:flex;flex-direction:column;justify-content:center;padding:30px;max-width:460px;margin:0 auto">
+<div class="marca" style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--rosa);font-weight:600">Adiós Hinchazón</div>
+<h1 style="font-size:30px;margin:6px 0 10px">Tu app de recetas y plan semanal</h1>
+<p class="sub" style="margin:0 0 18px">Ingresá el código de acceso que te llegó en el mail de compra.</p>
+<input class="buscar" id="codigo" placeholder="Código de acceso" autocomplete="off" autocapitalize="characters">
+<button class="btn" id="entrar" style="margin-top:12px;padding:13px">Entrar</button>
+<p id="err" style="color:var(--tarde);font-size:14px;min-height:20px"></p></div>
+<script src="data.enc.js"></script>
+<script>
+async function abrir(cod){
+  cod=cod.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const u=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder();
+  const base=await crypto.subtle.importKey('raw',enc.encode(cod),'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:u(ENC.s),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:u(ENC.i)},k,u(ENC.c));
+  window.DATA=JSON.parse(new TextDecoder().decode(pt));
+  localStorage.setItem('ah_codigo',cod);
+  document.getElementById('puerta').remove();
+  const s=document.createElement('script');s.textContent=document.getElementById('app').textContent;document.body.appendChild(s);
+}
+async function probar(c){try{await abrir(c)}catch(e){document.getElementById('err').textContent=c?'Código incorrecto. Revisalo en tu mail.':''}}
+document.getElementById('entrar').onclick=()=>probar(document.getElementById('codigo').value);
+document.getElementById('codigo').onkeydown=e=>{if(e.key==='Enter')probar(e.target.value)};
+const g=localStorage.getItem('ah_codigo');if(g)probar(g);
+</script>
+<script type="text/plain" id="app">
+const $=s=>document.querySelector(s);
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=Object.fromEntries(DATA.recipes.map(r=>[r.id,r]));
+const F=Object.fromEntries(DATA.foods.map(f=>[f.name,f]));
+const EST={bien:'Base suave',cuidado:'En porción chica',despues:'Mejor más adelante'};
+const GRUPOS=['Proteínas','Cereales y bases','Verduras','Frutas','Lácteos','Grasas','Sabor','Dulces y bebidas'];
+const CATS=['Desayuno','Almuerzo','Cena','Colación y merienda','Salsas y aderezos'];
+const MOMENTO_CAT={Desayuno:['Desayuno'],Almuerzo:['Almuerzo','Cena'],Cena:['Cena','Almuerzo'],Merienda:['Colación y merienda']};
+const guardar=(k,v)=>localStorage.setItem('ah_'+k,JSON.stringify(v));
+const leer=(k,d)=>{try{const v=JSON.parse(localStorage.getItem('ah_'+k));return v??d}catch(e){return d}};
+let st={tab:'alimentos',qA:'',grupo:'',estado:'',qR:'',cat:'',sin:[],tengo:[],favs:leer('favs',[]),soloFav:false,dia:1,
+  cambios:leer('cambios',{}),diasCompra:leer('diasCompra',[1,2,3,4,5,6,7]),tildes:leer('tildes',{})};
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)}
+function abrirHoja(html){$('#hoja').innerHTML='<div class="agarre"></div><button class="cerrar" onclick="cerrarHoja()">✕</button>'+html;$('#hoja').scrollTop=0;$('#hoja').classList.add('on');$('#velo').classList.add('on')}
+function cerrarHoja(){$('#hoja').classList.remove('on');$('#velo').classList.remove('on')}
+$('#velo').onclick=cerrarHoja;
+
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{st.tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));render();scrollTo(0,0)});
+
+function render(){
+  const t={alimentos:'Alimentos',recetas:'Recetas',plan:'Plan de 7 días',compras:'Lista de compras'}[st.tab];
+  $('#titulo').textContent=t;
+  ({alimentos:vAlimentos,recetas:vRecetas,plan:vPlan,compras:vCompras})[st.tab]();
+}
+
+/* ---------- ALIMENTOS ---------- */
+function vAlimentos(){
+  $('#vista').innerHTML=`<input class="buscar" id="qA" placeholder="Buscá un alimento: papa, banana, ajo…" value="${esc(st.qA)}">
+  <div class="chips">${['',...GRUPOS].map(g=>`<button class="chip ${st.grupo===g?'on':''}" data-g="${g}">${g||'Todos'}</button>`).join('')}</div>
+  <div class="chips">${['','bien','cuidado','despues'].map(e=>`<button class="chip ${st.estado===e?'on':''}" data-e="${e}">${e?EST[e]:'Cualquier estado'}</button>`).join('')}</div>
+  <div id="listaA"></div>
+  <p class="aviso">Orientativo, según la guía. Cada cuerpo es distinto: probá de a una cosa y, ante dudas, consultá con tu profesional de salud.</p>`;
+  $('#qA').oninput=e=>{st.qA=e.target.value;listaA()};
+  document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{st.grupo=b.dataset.g;vAlimentos()});
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{st.estado=b.dataset.e;vAlimentos()});
+  listaA();
+}
+function listaA(){
+  const q=norm(st.qA.trim());
+  const l=DATA.foods.filter(f=>(!q||norm(f.name).includes(q))&&(!st.grupo||f.group===st.grupo)&&(!st.estado||f.st===st.estado));
+  $('#listaA').innerHTML=l.length?l.map(f=>`<div class="card tap" data-f="${esc(f.name)}"><div class="fila"><div class="grow"><b>${esc(f.name)}</b><div class="sub">${f.group}${f.rec.length?' · '+f.rec.length+(f.rec.length>1?' recetas':' receta'):''}</div></div><span class="est ${f.st}">${EST[f.st]}</span></div></div>`).join('')
+   :`<div class="vacio">No está en la lista todavía.<br>Probá con otro nombre.</div>`;
+  document.querySelectorAll('[data-f]').forEach(c=>c.onclick=()=>hojaAlimento(c.dataset.f));
+}
+function hojaAlimento(n){
+  const f=F[n];
+  abrirHoja(`<div class="cat">${f.group}</div><h2>${esc(f.name)}</h2><span class="est ${f.st}">${EST[f.st]}</span>
+  ${f.q.length?`<div class="etq">Qué dice la guía</div>`+f.q.map(x=>`<div class="cita">${esc(x)}</div>`).join(''):''}
+  ${f.rec.length?`<div class="etq">Recetas con ${esc(f.name.split(' (')[0].toLowerCase())}</div>`+f.rec.map(id=>tarjetaReceta(R[id])).join(''):''}`);
+  enganchar('#hoja');
+}
+
+/* ---------- RECETAS ---------- */
+const SIN={huevo:{t:'Sin huevo',f:['Huevo']},lacteos:{t:'Sin lácteos',f:['Yogur sin lactosa','Queso sin lactosa','Leche sin lactosa','Manteca']},
+  pescado:{t:'Sin pescado',f:['Pescado (merluza, salmón)','Atún al natural']},carne:{t:'Sin carnes',f:['Pollo','Carne magra','Pescado (merluza, salmón)','Atún al natural']},
+  ajo:{t:'Sin ajo ni cebolla',f:['Ajo','Cebolla']}};
+const TENGO=['Pollo','Huevo','Pescado (merluza, salmón)','Carne magra','Arroz blanco','Papa','Fideos simples','Avena','Zanahoria','Calabaza / zapallo','Zapallito / zucchini','Espinaca','Banana','Yogur sin lactosa','Queso sin lactosa','Tomate','Limón'];
+function vRecetas(){
+  $('#vista').innerHTML=`<input class="buscar" id="qR" placeholder="Buscá: tortilla, pollo, avena…" value="${esc(st.qR)}">
+  <div class="chips">${['',...CATS].map(c=>`<button class="chip ${st.cat===c?'on':''}" data-c="${c}">${c||'Todas'}</button>`).join('')}<button class="chip ${st.soloFav?'on':''}" id="fav">♥ Favoritas</button></div>
+  <div class="chips">${Object.entries(SIN).map(([k,v])=>`<button class="chip no ${st.sin.includes(k)?'on':''}" data-s="${k}">${v.t}</button>`).join('')}</div>
+  <div class="etq">Tengo en casa</div>
+  <div class="chips">${TENGO.map(n=>`<button class="chip ${st.tengo.includes(n)?'on':''}" data-t="${esc(n)}">${esc(n.split(' (')[0].split(' /')[0])}</button>`).join('')}</div>
+  <div id="listaR"></div>`;
+  $('#qR').oninput=e=>{st.qR=e.target.value;listaR()};
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{st.cat=b.dataset.c;vRecetas()});
+  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;st.sin=st.sin.includes(k)?st.sin.filter(x=>x!==k):[...st.sin,k];vRecetas()});
+  document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{const k=b.dataset.t;st.tengo=st.tengo.includes(k)?st.tengo.filter(x=>x!==k):[...st.tengo,k];vRecetas()});
+  $('#fav').onclick=()=>{st.soloFav=!st.soloFav;vRecetas()};
+  listaR();
+}
+function filtrarRecetas(){
+  const q=norm(st.qR.trim()), fuera=st.sin.flatMap(k=>SIN[k].f);
+  return DATA.recipes.filter(r=>(!st.cat||r.cat===st.cat)&&(!q||norm(r.title+' '+r.ing.join(' ')).includes(q))
+    &&!r.ing.some(i=>fuera.includes(i))&&st.tengo.every(t=>r.ing.includes(t))&&(!st.soloFav||st.favs.includes(r.id)));
+}
+function tarjetaReceta(r){
+  return `<div class="card tap" data-r="${r.id}"><div class="fila"><div class="grow"><div class="cat">${r.cat}${r.day?' · Plan día '+r.day:''}</div><h3>${esc(r.title)}</h3>
+  <div class="sub">${r.ing.slice(0,5).map(i=>esc(i.split(' (')[0].split(' /')[0])).join(' · ')}</div></div>
+  <button class="corazon" data-fv="${r.id}">${st.favs.includes(r.id)?'♥':'♡'}</button></div></div>`;
+}
+function listaR(){
+  const l=filtrarRecetas();
+  $('#listaR').innerHTML=`<div class="sub" style="margin-top:8px">${l.length} receta${l.length===1?'':'s'}</div>`+(l.length?l.map(tarjetaReceta).join(''):`<div class="vacio">Ninguna receta cumple todo eso.<br>Sacá algún filtro.</div>`);
+  enganchar('#listaR');
+}
+function enganchar(sel){
+  document.querySelectorAll(sel+' [data-r]').forEach(c=>c.onclick=e=>{if(e.target.dataset.fv)return;hojaReceta(c.dataset.r)});
+  document.querySelectorAll(sel+' [data-fv]').forEach(b=>b.onclick=e=>{e.stopPropagation();const id=b.dataset.fv;
+    st.favs=st.favs.includes(id)?st.favs.filter(x=>x!==id):[...st.favs,id];guardar('favs',st.favs);b.textContent=st.favs.includes(id)?'♥':'♡';
+    if(st.tab==='recetas'&&st.soloFav)listaR();});
+}
+function hojaReceta(id){
+  const r=R[id];
+  abrirHoja(`<div class="cat">${r.cat} · ${r.src}</div><h2>${esc(r.title)}</h2>
+  ${r.desc?`<p>${esc(r.desc)}</p>`:''}
+  <div class="etq">Ingredientes que aparecen</div><div class="ings">${r.ing.map(i=>`<span>${esc(i)}</span>`).join('')}</div>
+  ${r.steps.length?`<div class="etq">Paso a paso</div><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+  ${r.notes.map(n=>`<div class="nota">${esc(n)}</div>`).join('')}
+  <p style="margin-top:16px"><button class="btn sec" data-fv="${r.id}" id="favH">${st.favs.includes(r.id)?'♥ En favoritas':'♡ Guardar en favoritas'}</button></p>`);
+  $('#favH').onclick=()=>{st.favs=st.favs.includes(id)?st.favs.filter(x=>x!==id):[...st.favs,id];guardar('favs',st.favs);
+    $('#favH').textContent=st.favs.includes(id)?'♥ En favoritas':'♡ Guardar en favoritas';if(st.tab==='recetas')listaR()};
+}
+
+/* ---------- PLAN ---------- */
+const comidaDe=(d,i)=>st.cambios[d+'-'+i]||DATA.plan[d-1].meals[i].rid;
+function vPlan(){
+  const p=DATA.plan[st.dia-1];
+  $('#vista').innerHTML=`<div class="dias">${DATA.plan.map(x=>`<button class="${x.day===st.dia?'on':''}" data-d="${x.day}"><small>Día</small>${x.day}</button>`).join('')}</div>
+  <div class="card" style="background:var(--rosa2);border-color:var(--rosa2)"><h3>${esc(p.title[0].toUpperCase()+p.title.slice(1))}</h3><div class="sub" style="color:var(--tinta)">${esc(p.intro.split('. ').slice(0,2).join('. ').replace(/\.?$/,'.'))}</div></div>
+  ${p.meals.map((m,i)=>{const r=R[comidaDe(st.dia,i)],cam=!!st.cambios[st.dia+'-'+i];
+    return `<div class="card comida"><div class="fila"><span class="momento grow">${m.meal}</span>${cam?'<span class="cambiado">Cambiada</span>':''}</div>
+    <h3 class="tap" data-r="${r.id}" style="cursor:pointer">${esc(r.title)}</h3>
+    <div class="sub">${r.shop.map(i=>esc(i.split(' (')[0].split(' /')[0])).join(' · ')}</div>
+    <div class="fila" style="margin-top:10px;gap:8px"><button class="btn chico sec" data-r="${r.id}">Ver receta</button><button class="btn chico sec" data-cm="${i}">Cambiar</button>
+    ${cam?`<button class="btn chico sec" data-or="${i}">Volver a la original</button>`:''}</div></div>`}).join('')}
+  <p style="text-align:center"><button class="btn" onclick="irCompras()">Ver la lista de compras</button></p>`;
+  document.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{st.dia=+b.dataset.d;vPlan()});
+  document.querySelectorAll('#vista [data-r]').forEach(b=>b.onclick=()=>hojaReceta(b.dataset.r));
+  document.querySelectorAll('[data-cm]').forEach(b=>b.onclick=()=>hojaCambiar(+b.dataset.cm));
+  document.querySelectorAll('[data-or]').forEach(b=>b.onclick=()=>{delete st.cambios[st.dia+'-'+b.dataset.or];guardar('cambios',st.cambios);vPlan();toast('Volvió la comida original')});
+}
+function hojaCambiar(i){
+  const m=DATA.plan[st.dia-1].meals[i], act=comidaDe(st.dia,i);
+  const l=DATA.recipes.filter(r=>MOMENTO_CAT[m.meal].includes(r.cat)&&r.id!==act);
+  abrirHoja(`<div class="cat">Día ${st.dia} · ${m.meal}</div><h2>Elegí otra opción</h2><div class="sub">La lista de compras se actualiza sola.</div>
+  ${l.map(r=>`<div class="card tap" data-el="${r.id}"><div class="cat">${r.cat}</div><h3>${esc(r.title)}</h3><div class="sub">${r.shop.map(x=>esc(x.split(' (')[0].split(' /')[0])).join(' · ')}</div></div>`).join('')}`);
+  document.querySelectorAll('[data-el]').forEach(c=>c.onclick=()=>{const id=c.dataset.el;
+    if(id===DATA.plan[st.dia-1].meals[i].rid)delete st.cambios[st.dia+'-'+i];else st.cambios[st.dia+'-'+i]=id;
+    guardar('cambios',st.cambios);cerrarHoja();vPlan();toast('Comida cambiada')});
+}
+function irCompras(){document.querySelector('nav [data-tab=compras]').click()}
+
+/* ---------- COMPRAS ---------- */
+function armarLista(){
+  const cuenta={};
+  st.diasCompra.forEach(d=>DATA.plan[d-1].meals.forEach((m,i)=>R[comidaDe(d,i)].shop.forEach(n=>{cuenta[n]=(cuenta[n]||0)+1})));
+  return GRUPOS.map(g=>[g,Object.keys(cuenta).filter(n=>F[n].group===g).sort().map(n=>[n,cuenta[n]])]).filter(x=>x[1].length);
+}
+function vCompras(){
+  const lista=armarLista(), total=lista.reduce((a,g)=>a+g[1].length,0), hechos=lista.reduce((a,g)=>a+g[1].filter(([n])=>st.tildes[n]).length,0);
+  $('#vista').innerHTML=`<div class="etq">Para qué días</div>
+  <div class="dias">${DATA.plan.map(x=>`<button class="${st.diasCompra.includes(x.day)?'on':''}" data-dc="${x.day}"><small>Día</small>${x.day}</button>`).join('')}</div>
+  <div class="fila"><div class="grow sub">${total} cosas · ${hechos} ya en el carrito</div>
+  <button class="btn chico sec" id="limpiar">Destildar todo</button><button class="btn chico" id="copiar">Copiar</button></div>
+  ${total?lista.map(([g,it])=>`<div class="etq">${g}</div><div class="card" style="padding:4px 12px">${it.map(([n,c])=>`<label class="item ${st.tildes[n]?'hecho':''}"><input type="checkbox" data-n="${esc(n)}" ${st.tildes[n]?'checked':''}><span class="nom">${esc(n)}</span><span class="cuantas">${c} comida${c>1?'s':''}</span></label>`).join('')}</div>`).join('')
+   :'<div class="vacio">Elegí al menos un día.</div>'}
+  <p class="aviso">Suma sal, aceite y lo que ya tengas en la alacena según tu costumbre. Las cantidades dependen de tus porciones.</p>`;
+  document.querySelectorAll('[data-dc]').forEach(b=>b.onclick=()=>{const d=+b.dataset.dc;st.diasCompra=st.diasCompra.includes(d)?st.diasCompra.filter(x=>x!==d):[...st.diasCompra,d].sort();guardar('diasCompra',st.diasCompra);vCompras()});
+  document.querySelectorAll('[data-n]').forEach(c=>c.onchange=()=>{st.tildes[c.dataset.n]=c.checked;guardar('tildes',st.tildes);vCompras()});
+  $('#limpiar').onclick=()=>{st.tildes={};guardar('tildes',{});vCompras()};
+  $('#copiar').onclick=async()=>{
+    const txt='🛒 Lista de compras · Adiós Hinchazón\n'+lista.map(([g,it])=>'\n'+g.toUpperCase()+'\n'+it.map(([n])=>(st.tildes[n]?'✔ ':'☐ ')+n).join('\n')).join('\n');
+    try{if(navigator.share&&/Android|iPhone|iPad/.test(navigator.userAgent)){await navigator.share({text:txt})}else{await navigator.clipboard.writeText(txt);toast('Lista copiada: pegala en WhatsApp')}}catch(e){}
+  };
+}
+
+{const h=location.hash.slice(1);if(['alimentos','recetas','plan','compras'].includes(h)){st.tab=h;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===h))}}
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
